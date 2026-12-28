@@ -1,0 +1,25 @@
+{
+  "name": "legendary-labs",
+  "version": "21.0.1",
+  "description": "Legendary Labs by LXT Studios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && node scripts/preview.js",
+    "local": "npm run build && node server/app.js",
+    "admin:setup": "node server/setup.js",
+    "test:batch1": "npm run build && node scripts/catalogue.js && node scripts/batch1-check.js",
+    "test": "npm run build && node scripts/check.js",
+    "test:graphics": "npm run build && node scripts/graphics-check.js",
+    "test:performance": "npm run build && node scripts/performance-check.js",
+    "test:gameplay": "npm run build && node scripts/gameplay-check.js",
+    "test:mobile": "npm run build && node scripts/mobile-check.js",
+    "test:stability": "npm run build && node scripts/stability-check.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
+    "three": "0.188.0"
+  }
+}
