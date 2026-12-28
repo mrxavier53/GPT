@@ -1,116 +1,76 @@
-const root = document.documentElement;
-const canvas = document.querySelector("canvas");
-const toggle = document.querySelector("#switch");
-const motion = document.querySelector("#motion");
-const preference = matchMedia("(prefers-reduced-motion: reduce)");
-let paused = preference.matches;
-let target = Number(root.dataset.dark === "true");
-let progress = target, clock = 0, previous, frame;
-let draw;
+import {createMaterial} from "./render.js";
 
-// Standalone look-development shader. No application controller or settings.
-async function material() {
-  const gl = canvas.getContext("webgl2", {alpha:false,antialias:false,depth:false});
-  if (!gl) throw Error("WebGL 2 unavailable");
-  const program = gl.createProgram();
-  function attach(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program,shader);
-    gl.deleteShader(shader);
-  }
-  attach(gl.VERTEX_SHADER, `#version 300 es
-    void main() {
-      vec2 v = vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
-      gl_Position = vec4(v,0.,1.);
-    }`);
-  attach(gl.FRAGMENT_SHADER,await (await fetch("/satin.frag")).text());
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  const location = name => gl.getUniformLocation(program,name);
-  const size = location("size"), time = location("time"), dark = location("dark");
-  draw = () => {
-    const scale = Math.min(devicePixelRatio,2,Math.sqrt(2200000/(innerWidth*innerHeight)));
-    const w = Math.round(innerWidth*scale), h = Math.round(innerHeight*scale);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width=w; canvas.height=h;
-      gl.viewport(0,0,w,h);
-    }
-    gl.uniform2f(size,w,h);
-    gl.uniform1f(time,clock);
-    gl.uniform1f(dark,light());
-    gl.drawArrays(gl.TRIANGLES,0,3);
-  };
-}
+const root=document.documentElement;
+const toggle=document.querySelector("#switch");
+const motion=document.querySelector("#motion");
+const panel=document.querySelector("dialog");
+const select=document.querySelector("#quality");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const current=()=>Number(root.dataset.dark==="true");
+let target=current(), progress=target, lastProgress, paused=false;
+let quality="Auto";
+try {
+  const saved=localStorage.getItem("labs.golden.quality.v1") ??
+    JSON.parse(localStorage.getItem("labs.visuals.v1"))?.quality;
+  if (LabsPerformance.valid(saved)) quality=saved==="Low"?"Performance":saved;
+} catch {}
+select.value=quality;
+
 function ease(a,b,x) {
-  const n = Math.min(1,Math.max(0,(x-a)/(b-a)));
+  const n=Math.min(1,Math.max(0,(x-a)/(b-a)));
   return n*n*(3-2*n);
 }
-// Like the reference, the illumination falls before the crescent is revealed.
-const light = () => ease(.12,.47,progress);
-function appearance() {
-  const day = 1-ease(.17,.38,progress);
-  const night = ease(.58,.83,progress);
-  const values = {dark:light(),slide:ease(0,1,progress),day,night,ring:1-day-night};
-  for (const [key,value] of Object.entries(values)) root.style.setProperty("--"+key,value);
-  const label = light() > .5 ? "Obsidian" : "Pearl";
-  const title = document.querySelector("h1");
-  if (title.textContent !== label) title.textContent = label;
-  title.style.opacity = Math.abs(1-2*light());
-  toggle.setAttribute("aria-checked",String(Boolean(target)));
-}
-function tick(now) {
-  frame = 0;
-  if (document.hidden) return;
-  const dt = previous ? Math.min(.075,(now-previous)/1000) : 0;
-  previous = now;
-  if (!paused) clock += dt;
-  if (progress !== target) {
-    const delta = target-progress;
-    progress = paused ? target : progress + Math.sign(delta)*Math.min(Math.abs(delta),dt/1.55);
-    appearance();
+function animate(dt,still) {
+  const delta=target-progress;
+  progress=still || Math.abs(delta)<=dt/1.55 ? target : progress+Math.sign(delta)*dt/1.55;
+  const dark=ease(.12,.47,progress);
+  if (lastProgress!==progress) {
+    lastProgress=progress;
+    const day=1-ease(.17,.38,progress), night=ease(.58,.83,progress);
+    for (const [key,value] of Object.entries({dark,slide:ease(0,1,progress),day,night,ring:1-day-night}))
+      root.style.setProperty("--"+key,value);
+    const title=document.querySelector("h1");
+    title.dataset.night=String(dark>.5);
+    title.style.opacity=Math.abs(1-2*dark);
   }
-  draw?.();
-  if (!paused && (draw || progress !== target)) schedule();
+  return {dark,moving:progress!==target};
 }
-function schedule() {
-  if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
-}
-function setPaused(value) {
-  paused = value;
-  motion.dataset.paused = String(value);
-  motion.title = value ? "Play motion" : "Pause motion";
+function controls() {
+  const fixed=reduced.matches || quality==="Static";
+  motion.disabled=fixed;
+  motion.dataset.paused=String(fixed || paused);
+  motion.title=fixed?"Animation disabled by motion or graphics preferences":paused?"Play motion":"Pause motion";
   motion.setAttribute("aria-label",motion.title);
-  previous = undefined;
-  schedule();
+  toggle.setAttribute("aria-checked",String(!!target));
+  const active=GoldenTheme.explicit ? (target?"obsidian":"pearl") : "system";
+  for (const button of document.querySelectorAll("[data-mode]"))
+    button.setAttribute("aria-pressed",String(button.dataset.mode===active));
 }
-function select(value) {
-  target = Number(value);
-  root.dataset.dark = String(value);
-  toggle.setAttribute("aria-checked",String(value));
-  schedule();
-}
-toggle.onclick = () => {
-  select(!target);
-  history.replaceState(null,"",target ? "#obsidian" : "#pearl");
+controls();
+animate(0,true);
+const scene=createMaterial(document.querySelector("#material"),animate,quality,(name,warning)=>{
+  document.querySelector("#renderer").textContent=`Rendering · ${name}`;
+  document.querySelector("#error").textContent=warning?"Slow frames detected. Try Auto.":"";
+});
+root.addEventListener("goldenchange",()=>{
+  target=current();
+  controls();
+  scene.update();
+});
+toggle.onclick=()=>GoldenTheme.select(target?"pearl":"obsidian");
+motion.onclick=()=>{
+  paused=!paused;
+  scene.pause(paused);
+  controls();
 };
-motion.onclick = () => setPaused(!paused);
-preference.onchange = () => setPaused(preference.matches);
-addEventListener("hashchange",()=>select(location.hash==="#obsidian"));
-addEventListener("resize",schedule);
-document.addEventListener("visibilitychange",()=>{previous=undefined; schedule();});
-appearance();
-setPaused(paused);
-try {
-  await material();
-  schedule();
-} catch (error) {
-  console.error(error);
-  canvas.hidden = true;
-  setPaused(true);
-  motion.hidden = true;
-  document.querySelector("#error").textContent = "This material study requires WebGL 2.";
+reduced.onchange=controls;
+document.querySelector("#settings").onclick=()=>panel.showModal();
+for (const button of panel.querySelectorAll("[data-mode]")) {
+  button.onclick=()=>GoldenTheme.select(button.dataset.mode==="system"?null:button.dataset.mode);
 }
+select.onchange=()=>{
+  quality=select.value;
+  try { localStorage.setItem("labs.golden.quality.v1",quality); } catch {}
+  scene.quality(quality);
+  controls();
+};

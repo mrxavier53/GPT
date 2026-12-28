@@ -6,13 +6,22 @@ const files = new Map([
   ["/", ["index.html","text/html"]],
   ["/study.css", ["study.css","text/css"]],
   ["/study.js", ["study.js","text/javascript"]],
+  ["/performance.js", ["../public/assets/js/performance.js","text/javascript"]],
+  ["/render.js", ["render.js","text/javascript"]],
+  ["/backends.js", ["backends.js","text/javascript"]],
+  ["/satin.wgsl", ["satin.wgsl","text/plain"]],
+  ["/theme.js", ["theme.js","text/javascript"]],
   ["/satin.frag", ["satin.frag","text/plain"]],
   ["/views", ["views.html","text/html"]],
 ]);
+for (const theme of ["pearl","obsidian"]) for (const shape of ["wide","tall"]) {
+  const path = `art/${theme}-${shape}.webp`;
+  files.set("/"+path,[path,"image/webp"]);
+}
 for (const viewport of ["desktop","phone","landscape","tablet"]) {
   for (const mode of ["pearl","obsidian","eclipse"]) {
     const file = `${viewport}-${mode}.png`;
-    files.set(`/views/${file}`,[`../.checks/golden-phase4/${file}`,"image/png"]);
+    files.set(`/views/${file}`,[`../.checks/golden-phase6/${file}`,"image/png"]);
   }
 }
 const port = 4186;

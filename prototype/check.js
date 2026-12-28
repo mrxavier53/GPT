@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 
 const url = "http://127.0.0.1:4186/";
-const output = ".checks/golden-phase4";
+const output = ".checks/golden-phase6";
 await mkdir(output,{recursive:true});
 const browser = await chromium.launch({channel:"chrome"});
 const errors = [];
@@ -21,16 +21,16 @@ try {
     const wait = theme => page.waitForFunction(key=>document.documentElement.style.getPropertyValue("--slide")===key,theme);
     const snap = theme=>page.screenshot({path:`${output}/${name}-${theme}.png`});
     await page.goto(url+"#pearl");
-    await page.waitForFunction(()=>document.querySelector("canvas").width>300);
+    await page.waitForFunction(()=>document.querySelector("canvas")?.width>300);
     assert.equal(await page.locator("#error").innerText(),"");
     const report = await page.evaluate(async()=>{
       const box = sel=>document.querySelector(sel).getBoundingClientRect();
       const gl = document.querySelector("canvas").getContext("webgl2");
-      const adapter = gl.getExtension("WEBGL_debug_renderer_info");
+      const adapter = gl?.getExtension("WEBGL_debug_renderer_info");
       const samples=[];
       for (let n=0;n<=75;n++) samples.push(await new Promise(requestAnimationFrame));
       const dt = samples.slice(1).map((v,i)=>v-samples[i]).sort((a,b)=>a-b);
-      return {renderer:adapter && gl.getParameter(adapter.UNMASKED_RENDERER_WEBGL),
+      return {renderer:adapter ? gl.getParameter(adapter.UNMASKED_RENDERER_WEBGL) : document.documentElement.dataset.renderer,
         median:dt[37].toFixed(1),p95:dt[71].toFixed(1),
         fits:box("header").bottom<box("#switch").top && box("#motion").top>box("#switch").bottom &&
           box("#switch").left>=0 && box("#switch").right<=innerWidth && box("header").top>=0};
@@ -64,7 +64,7 @@ try {
     assert.equal(await page.locator("#motion").getAttribute("data-paused"),"true");
     await control.click();
     await wait("0");
-    assert.equal(await page.evaluate(()=>localStorage.length),0);
+    assert.deepEqual(await page.evaluate(()=>({...localStorage})),{"labs.golden.theme.v1":"pearl"});
     await page.close();
   }
   const gallery = await browser.newPage();

@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 uniform vec2 size;
-uniform float time, dark;
+uniform float time, dark, detail;
 out vec4 pixel;
 
 float bell(float x) { return exp2(-x*x); }
@@ -17,6 +17,8 @@ float grain(float x) {
 // A brushed finish follows the local tangent of each sheet.
 float brush(float line) {
   float width = fwidth(line);
+  if (detail < .5) return .027*grain(line*.22);
+  if (detail < 1.5) return .036*grain(line*.48)+.018*grain(line*.22);
   return .056*grain(line*.92)*(1.-smoothstep(.9,2.5,width))
        + .036*grain(line*.48)*(1.-smoothstep(1.9,4.,width)) + .018*grain(line*.22);
 }
