@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080e12" />
+    <meta
+      name="description"
+      content="Guide a lantern through a lost observatory in Maze Escape."
+    />
+    <meta property="og:title" content="Maze Escape | Legendary Labs" />
+    <meta
+      property="og:image"
+      content="/assets/images/branding/lxt-studios-logo.png"
+    />
+    <title>Maze Escape | Legendary Labs</title>
+    <link rel="icon" href="/assets/images/branding/lxt-studios-32.png" />
+    <link rel="stylesheet" href="/assets/css/game-ui.css" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="/assets/js/performance.js"></script>
+    <script src="/assets/js/game-ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/">← Return to Home</a><strong>LXT STUDIOS</strong>
+    </header>
+    <main>
+      <aside>
+        <div id="menu">
+          <small>✧ &nbsp; THE LOST OBSERVATORY</small>
+          <h1>Maze <i>Escape</i></h1>
+          <p>
+            Guide the golden lantern from the northwest to the turquoise gate.
+          </p>
+          <div class="modes">
+            <button data-mode="escape">Escape</button
+            ><button data-mode="relaxed">Explore</button
+            ><button data-mode="memory">Memory</button>
+          </div>
+          <p id="description"></p>
+          <label
+            >Complexity<select id="difficulty">
+              <option value="11">Scout · 11×11</option>
+              <option value="15" selected>Pathfinder · 15×15</option>
+              <option value="21">Architect · 21×21</option>
+            </select></label
+          >
+          <details>
+            <summary>Expedition settings</summary>
+            <label
+              >View<select id="camera">
+                <option>Overview</option>
+                <option>Follow</option>
+              </select></label
+            ><label
+              >Graphics<select id="quality">
+                <option>Auto</option>
+                <option>High</option>
+                <option>Balanced</option>
+                <option>Low</option>
+              </select></label
+            ><label
+              >Motion<select id="motion">
+                <option>Full</option>
+                <option>Reduced</option>
+              </select></label
+            ><label
+              >Explore trail<input id="trail" type="checkbox" checked
+            /></label>
+          </details>
+          <button id="start-btn" class="gold">Enter maze →</button>
+          <p id="records"></p>
+        </div>
+        <div id="flight" hidden>
+          <div class="dial" aria-hidden="true"><span>✧</span></div>
+          <small id="region"></small>
+          <div class="stats">
+            <span>Time<b id="timer"></b></span
+            ><span>Steps<b id="steps"></b></span>
+          </div>
+          <div class="commands">
+            <button id="hint-btn">Ping exit</button
+            ><button id="view">Zoom</button
+            ><button id="pause-btn">PAUSE</button>
+          </div>
+          <section id="rest" hidden>
+            <h2>Paused</h2>
+            <button id="restart">Restart maze</button
+            ><button id="leave">Settings</button>
+          </section>
+        </div>
+        <section id="result" hidden>
+          <small>GATE UNSEALED</small>
+          <h2 id="final-time"></h2>
+          <p id="report"></p>
+          <button id="same">Replay maze</button
+          ><button id="again-btn" class="gold">New maze</button
+          ><button id="modes-btn">Settings</button>
+        </section>
+        <div class="tools">
+          <label>Sound<input type="checkbox" id="sound" checked /></label
+          ><span id="expand"></span>
+        </div>
+      </aside>
+      <div class="frame">
+        <canvas
+          id="maze"
+          width="1134"
+          height="1134"
+          aria-label="Labyrinth, start top left, goal bottom right"
+        ></canvas>
+      </div>
+      <div id="directions" hidden>
+        <button aria-label="Up" data-dir="0">↑</button
+        ><button aria-label="Left" data-dir="3">←</button
+        ><button aria-label="Down" data-dir="2">↓</button
+        ><button aria-label="Right" data-dir="1">→</button
+        ><small>WASD · ARROWS · SWIPE</small>
+      </div>
+    </main>
+    <script src="assets/maze.js"></script>
+    <script src="assets/movement.js"></script>
+    <script src="assets/lighting.js"></script>
+    <script src="assets/renderer.js"></script>
+    <script src="assets/audio.js"></script>
+    <script src="assets/main.js"></script>
+  </body>
+</html>

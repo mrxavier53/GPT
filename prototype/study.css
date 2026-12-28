@@ -1,0 +1,73 @@
+:root {
+  --dark:0; --slide:0; --day:1; --night:0; --ring:0;
+  --ink: color-mix(in srgb, #302822, #fff9f0 calc(var(--dark) * 100%));
+  color:var(--ink); background:#eee5db;
+  font: 16px "Segoe UI",system-ui,sans-serif;
+}
+:root[data-dark=true] { --dark:1; --slide:1; --day:0; --night:1; background:#090809 }
+* { box-sizing:border-box }
+body { margin:0 }
+canvas,main { position:fixed; inset:0; width:100%; height:100% }
+main { display:grid; place-items:center }
+header { position:absolute; top:18%; transform:translateY(-50%); text-align:center }
+header p { margin:0 0 1.4vh; padding-left:.32em; font-size:clamp(10px,1.28vmin,14px); font-weight:600; letter-spacing:.32em; text-transform:uppercase }
+h1 { margin:0; font:400 clamp(40px,7.8vmin,86px)/1 Georgia,"Times New Roman",serif; letter-spacing:-.045em }
+button { position:relative; border:0; padding:0; cursor:pointer; color:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:8px }
+#switch {
+  width:min(85vw,53vh,520px); aspect-ratio:2.327; border-radius:999px;
+  isolation:isolate; container-type:inline-size;
+  background:linear-gradient(170deg,#fff1,transparent 43%,#ffeedb10),
+    color-mix(in srgb,#fffaf539,#08070944 calc(var(--dark)*100%));
+  backdrop-filter:blur(17px) saturate(.76);
+  box-shadow:0 12px 32px #26191124,0 2px 5px #190e031c,
+    inset 0 2px 5px #17110960,inset 0 -2px 6px #21130626,inset 1px 1px 3px #fffc;
+}
+#switch::after,.thumb::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:conic-gradient(from 8deg,#ffffff82,#120c0822 14%,#ffeacf66 22%,#fff 36%,#fff6 48%,#150e081a 56%,#fff7 67%,#fff 88%,#fff7);
+  padding:max(1px,.32cqw);
+  mask:linear-gradient(black,black) content-box,linear-gradient(black,black);
+  mask-composite:exclude;
+}
+.thumb {
+  display:grid; place-items:center; position:absolute; inset:2.55cqw auto 2.55cqw 2.55cqw; width:46.9%;
+  border-radius:99cqw; overflow:hidden;
+  transform:translateX(calc(var(--slide) * 48cqw)) scale(var(--press,1));
+  background:radial-gradient(ellipse at 24% -12%,#fff4,transparent 46%),
+    linear-gradient(155deg,#fff1 15%,transparent 53%,#fff1 80%),
+    color-mix(in srgb,#54473e44,#ffffff06 calc(var(--dark)*100%));
+  box-shadow:0 1cqw 3cqw #130b0644,0 .15cqw .7cqw #100c0755,
+    inset 0 .95cqw 1.45cqw #1009088a,inset 0 -.6cqw 1.6cqw #fffa,
+    inset .35cqw 0 .65cqw #fff7,inset -.55cqw 0 1.2cqw #1c130e52;
+}
+.thumb::before {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:radial-gradient(ellipse at 77% 114%,#fff9,transparent 50%),
+    linear-gradient(153deg,transparent 61%,#ffffff2b 62%,#ffffff05 69%,#ffffff4a 71%,transparent 84%);
+  opacity:calc(.15 + .4 * var(--dark));
+}
+.thumb::after { padding:max(1px,.45cqw); filter:brightness(1.35) }
+.inactive { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-around; color:var(--ink) }
+#switch svg { stroke:currentColor; fill:none; stroke-width:2.25; stroke-linecap:round; stroke-linejoin:round }
+.inactive svg { width:11%; opacity:calc(.8 * var(--night)) }
+.inactive svg + svg { opacity:calc(.8 * var(--day)) }
+.thumb svg { width:34%; overflow:visible; position:relative }
+.day { opacity:var(--day); fill:currentColor; stroke-width:2.7 }
+.night { opacity:var(--night); fill:#fffcf6; stroke:none }
+.eclipse { opacity:var(--ring); fill:#0c0a0a; stroke:#ffe5bd; stroke-width:1; filter:drop-shadow(0 0 3px #efb066) }
+#switch:active { --press:.977 }
+#motion {
+  position:absolute; bottom:max(6%,env(safe-area-inset-bottom)); display:grid; place-items:center;
+  width:46px; aspect-ratio:1; border-radius:50%; color:var(--ink);
+  background:color-mix(in srgb,#fff9f482,#08070999 calc(var(--dark)*100%));
+  backdrop-filter:blur(12px); box-shadow:inset 0 1px 1px #fffa,0 2px 7px #24150226;
+}
+#motion svg { width:19px; fill:currentColor }
+#motion[hidden] { display:none }
+#motion[data-paused=true] .pause,#motion:not([data-paused=true]) .play { display:none }
+#error { position:absolute; bottom:14%; margin:0; padding:0 1rem; text-align:center }
+@media (max-height:450px) {
+  header { top:15% } header p { margin:0 0 3px } h1 { font-size:30px }
+  #motion { bottom:3% }
+}

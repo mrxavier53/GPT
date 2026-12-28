@@ -1,0 +1,10 @@
+.recovery/
+.local-cache/
+.checks/
+node_modules/
+dist/
+.env
+.env.*
+*.zip
+.labs-local/
+.dev.vars*

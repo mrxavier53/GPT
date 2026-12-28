@@ -1,0 +1,190 @@
+:root {
+  --ui-bg: #101419;
+  --ui-line: #59616b;
+  --ui-fg: #fff;
+  --ui-mark: var(--accent, #fff);
+  --ui-type: 700 0.84rem/1.35 ui-monospace, monospace;
+  --ui-cut: 3px;
+}
+body select.game-source,
+body .game-list[hidden] {
+  display: none !important;
+}
+body .game-choice,
+body .game-list,
+.game-confirm[open],
+body button.game-expand {
+  box-sizing: border-box;
+  color: var(--ui-fg);
+  font: var(--ui-type);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-cut);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body button.game-choice,
+body button.game-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  margin: 0;
+  min-height: 42px;
+  max-width: 100%;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
+}
+body button.game-expand {
+  padding: 0;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--ui-mark);
+  flex: none;
+}
+.game-choice:after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--ui-mark);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.18s;
+}
+.game-choice[aria-expanded="true"]:after {
+  transform: translateY(2px) rotate(225deg);
+}
+body :is(.game-choice, .game-expand):is(:hover, [aria-expanded="true"]) {
+  border-color: var(--ui-mark);
+}
+body :is(.game-choice, .game-expand, .game-confirm button):focus-visible {
+  outline: 2px solid var(--ui-mark);
+  outline-offset: 3px;
+}
+body .game-choice:disabled,
+.game-list [aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: default;
+}
+body .game-list {
+  position: fixed;
+  z-index: 2147483646;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 10px 28px #0005;
+  text-align: left;
+}
+.game-list [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.game-list [role="option"]:before {
+  content: "";
+  width: 12px;
+  flex: none;
+  color: var(--ui-mark);
+}
+.game-list [aria-selected="true"] {
+  color: var(--ui-mark);
+}
+.game-list [aria-selected="true"]:before {
+  content: "✓";
+}
+.game-list :is(.current, [role="option"]:hover):not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--ui-mark) 15%, var(--ui-bg));
+  box-shadow: inset 2px 0 var(--ui-mark);
+}
+body :is(.game-expand, .game-choice, [role="option"]):active {
+  filter: brightness(1.18);
+}
+.game-confirm[open] {
+  width: min(92vw, 390px);
+  padding: 26px;
+  text-align: right;
+}
+.game-confirm h2 {
+  font: inherit;
+  font-size: 1.18rem;
+  line-height: 1.4;
+  text-align: left;
+  margin: 0 0 24px;
+}
+.game-confirm button {
+  font: inherit;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.game-confirm button:last-child {
+  background: var(--ui-mark);
+  color: var(--ui-bg);
+}
+.game-confirm::backdrop {
+  background: #05060bba;
+}
+html.game-expanded {
+  overflow: auto;
+}
+.game-expanded body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.game-expanded
+  :is(
+    .lxt-site-header,
+    .lxt-footer,
+    .title-block,
+    .mission-copy,
+    .intro,
+    .hero-copy,
+    .project-links,
+    .rank-strip,
+    .lands-back
+  ) {
+  display: none;
+}
+.game-expanded
+  body
+  main:is(.puzzle-shell, .breaker-shell, .gravity-shell, .game-shell) {
+  width: calc(100% - 12px);
+  grid-template-columns: 100%;
+  min-height: 98dvh;
+  align-content: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0 auto;
+}
+.minimal-fx :is(.particle,.spark,.sparks,#particles,.confetti,.record-burst) {
+  animation-play-state:paused!important;
+  visibility:hidden;
+}
+.game-list {overscroll-behavior:contain}
+@media (pointer:coarse) {
+  .game-list [role=option] {min-height:44px}
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

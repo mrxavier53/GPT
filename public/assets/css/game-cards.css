@@ -1,0 +1,473 @@
+.project-card.arcade {
+  background:
+    radial-gradient(
+      ellipse at 56% 33%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 65%
+    ),
+    var(--shell);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--shell));
+}
+.project-card.arcade:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.arcade .art:before {
+  display: none;
+}
+.arcade .art {
+  min-height: 165px;
+  margin: 18px -14px 14px;
+}
+.arcade.wide .art {
+  margin: 0 12px 0 0;
+}
+.arcade .art svg {
+  width: 100%;
+  max-width: 370px;
+  overflow: visible;
+}
+.arcade:is(.typing-rush, .neon-snake) .art svg {
+  overflow: hidden;
+}
+.arcade:not(.wide) .content p {
+  min-height: 2.8em;
+}
+@media (min-width: 1101px) {
+  .grid:has(.translator[hidden]):has(.arcade:not([hidden])) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .grid:has(.translator[hidden]) .arcade {
+    grid-column: span 2;
+  }
+  .grid:has(.translator[hidden]) .arcade:is(.reflex, .color) {
+    grid-column: span 3;
+  }
+  .grid:has(.translator[hidden]) .arcade.wide {
+    grid-column: span 4;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .grid:has(.translator[hidden]) .maze-card {
+    grid-column: span 2;
+  }
+}
+.arcade.wide svg {
+  max-width: 470px;
+}
+.arcade .art g {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.arcade .art .hot {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.arcade:is(:hover, :focus-visible, :active) .art {
+  scale: 1.05;
+}
+.arcade .art .act {
+  animation: var(--act) 2.6s ease-in-out infinite;
+}
+.arcade .art .drift {
+  animation: arcFloat 5s ease-in-out infinite;
+}
+.arcade .art .spin {
+  animation: arcTurn 16s linear infinite;
+}
+.arcade:not(:is(:hover, :focus-visible, :active)) .art .act {
+  animation: none;
+}
+.arcade .art .lit {
+  animation: arcLight 2.7s ease-in-out infinite;
+}
+@keyframes arcTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes arcFloat {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes arcLight {
+  50% {
+    opacity: 0.55;
+  }
+}
+.arcade.game-2048 .content,
+.game-2048 .content p,
+.arcade.game-2048 .tag {
+  color: #1b271e;
+}
+.arcade:is(.game-2048, .maze-card) h2 {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.arcade:is(.brick-x, .typing-rush, .reflex) h2 {
+  font-weight: 900;
+  font-style: italic;
+}
+.arcade:is(.pixel-survivor, .aim-lab, .defuse-it) h2 {
+  font-family: var(--mono);
+  font-weight: bold;
+}
+@media (max-width: 760px) {
+  .arcade.wide .art {
+    margin: 20px -12px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade .art * {
+    animation: none !important;
+  }
+}
+@keyframes arcGo {
+  0%,
+  44%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  92% {
+    opacity: 1;
+  }
+}
+.arcade.reflex {
+  --shell: #07110e;
+  --accent: #62ff84;
+  color: #f4f7f7;
+}
+@keyframes arcLock {
+  25% {
+    transform: scale(0.7);
+  }
+  45%,
+  65% {
+    transform: translate(76px, -32px);
+  }
+  80% {
+    transform: translate(-60px, 28px);
+  }
+}
+.arcade.aim-lab {
+  --shell: #101411;
+  --accent: #dfff38;
+  color: #f4f7f7;
+}
+@keyframes arcMerge {
+  40%,
+  85% {
+    transform: translateX(49px);
+  }
+}
+@keyframes arcEight {
+  40%,
+  86% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  39%,
+  88% {
+    opacity: 0;
+  }
+}
+.arcade.game-2048 {
+  --shell: #f3edd9;
+  --accent: #805715;
+  color: #1b271e;
+}
+@keyframes arcBreak {
+  26%,
+  90% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  24%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes arcBounce {
+  25% {
+    transform: translate(62px, -66px);
+  }
+  50% {
+    transform: translate(124px, 0);
+  }
+  75% {
+    transform: translate(62px, -66px);
+  }
+}
+@keyframes arcPaddle {
+  50% {
+    transform: translateX(124px);
+  }
+}
+.arcade.brick-x {
+  --shell: #1c1009;
+  --accent: #ffac35;
+  color: #f4f7f7;
+}
+@keyframes arcInk {
+  45% {
+    transform: scale(0.7);
+  }
+  70% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.arcade.color {
+  --shell: #15122d;
+  --accent: #ff809f;
+  color: #f4f7f7;
+}
+@keyframes arcSeal {
+  50% {
+    transform: rotate(90deg);
+  }
+}
+.arcade.defuse-it {
+  --shell: #08151c;
+  --accent: #63e7ff;
+  color: #f4f7f7;
+}
+@keyframes arcPad0 {
+  20%,
+  32% {
+    opacity: 0.65;
+  }
+  19%,
+  33% {
+    opacity: 0;
+  }
+}
+@keyframes arcPad1 {
+}
+@keyframes arcPad2 {
+}
+@keyframes arcPad3 {
+}
+@keyframes arcPad4 {
+  40%,
+  53%,
+  63%,
+  76% {
+    opacity: 0.7;
+  }
+  39%,
+  54%,
+  62%,
+  77% {
+    opacity: 0;
+  }
+}
+@keyframes arcPad5 {
+}
+@keyframes arcPad6 {
+}
+@keyframes arcPad7 {
+}
+@keyframes arcPad8 {
+  80%,
+  91% {
+    opacity: 0.65;
+  }
+  79%,
+  92% {
+    opacity: 0;
+  }
+}
+.arcade.sequence-shock {
+  --shell: #24222e;
+  --accent: #ffbe72;
+  color: #f4f7f7;
+}
+@keyframes arcWalk {
+  14% {
+    transform: translateY(59px);
+  }
+  28% {
+    transform: translate(62px, 59px);
+  }
+  37% {
+    transform: translate(62px, 27px);
+  }
+  51% {
+    transform: translate(123px, 27px);
+  }
+  60% {
+    transform: translate(123px, -1px);
+  }
+  79% {
+    transform: translate(218px, -1px);
+  }
+  96%,
+  100% {
+    transform: translate(218px, 91px);
+  }
+}
+.arcade.maze-card {
+  --shell: #0c191b;
+  --accent: #eec382;
+  color: #f4f7f7;
+}
+@keyframes arcLetter0 {
+  0%,
+  1% {
+    opacity: 0;
+  }
+  2%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter1 {
+  0%,
+  11% {
+    opacity: 0;
+  }
+  12%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter2 {
+  0%,
+  21% {
+    opacity: 0;
+  }
+  22%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter3 {
+  0%,
+  31% {
+    opacity: 0;
+  }
+  32%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter4 {
+  0%,
+  41% {
+    opacity: 0;
+  }
+  42%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter5 {
+  0%,
+  51% {
+    opacity: 0;
+  }
+  52%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter6 {
+  0%,
+  61% {
+    opacity: 0;
+  }
+  62%,
+  95% {
+    opacity: 1;
+  }
+}
+@keyframes arcLetter7 {
+  0%,
+  71% {
+    opacity: 0;
+  }
+  72%,
+  95% {
+    opacity: 1;
+  }
+}
+.arcade.typing-rush {
+  --shell: #06162a;
+  --accent: #4ce9ff;
+  color: #f4f7f7;
+}
+@keyframes arcShift {
+  28% {
+    transform: translate(44px, -86px) rotate(180deg);
+  }
+  52% {
+    transform: translate(116px, -86px) rotate(180deg);
+  }
+  74%,
+  100% {
+    transform: translate(154px, 0) rotate(360deg);
+  }
+}
+.arcade.gravity-card {
+  --shell: #0c1927;
+  --accent: #ff6873;
+  color: #f4f7f7;
+}
+@keyframes arcChase {
+  65%,
+  100% {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes arcEat {
+  60%,
+  95% {
+    transform: scale(0);
+  }
+}
+.arcade.neon-snake {
+  --shell: #150e2a;
+  --accent: #67ffff;
+  color: #f4f7f7;
+}
+@keyframes arcShot {
+  50%,
+  100% {
+    transform: translate(126px, -13px);
+    opacity: 0;
+  }
+}
+@keyframes arcLoot {
+  70%,
+  100% {
+    transform: translate(-46px, -7px);
+    opacity: 0;
+  }
+}
+.arcade.pixel-survivor {
+  --shell: #101226;
+  --accent: #76edff;
+  color: #f4f7f7;
+}
+
+.arcade.maze-card .art .act {
+  animation-duration: 4.5s;
+}
+.arcade.typing-rush .art svg {
+  mask-image: linear-gradient(90deg, transparent, #000 13% 87%, transparent);
+}
+.arcade:is(.defuse-it, .sequence-shock) .art svg > rect[width="2"] {
+  opacity: 0.4;
+}
+.arcade.sequence-shock .art svg > rect[width="2"] {
+  transform: scaleY(0.3);
+  transform-origin: 50% 50%;
+}
+.arcade .art svg text {
+  letter-spacing: normal;
+}
+.arcade .content h2 {
+  line-height: 1.13;
+}

@@ -1,0 +1,26 @@
+:root { color-scheme:dark; --bg:#0b0d0e; --ink:#f4f3eb; --accent:#93f6d9; --line:#ffffff38 }
+:root[data-layout=golden] { color-scheme:light; --bg:#f4f1ea; --ink:#201f1b; --accent:#704d20; --line:#201f1b45 }
+* { box-sizing:border-box }
+body { margin:0; min-height:100svh; display:grid; place-items:center; background:var(--bg); color:var(--ink); font:1rem/1.5 "Segoe UI",system-ui,sans-serif }
+main { width:min(100%,44rem); padding:clamp(1rem,5vw,3rem); min-width:0 }
+header,.row { display:flex; gap:1rem; align-items:center; flex-wrap:wrap }
+header { border-bottom:1px solid var(--line); padding-bottom:1.25rem; margin-bottom:2rem }
+header span { font: .8rem monospace; text-transform:uppercase; letter-spacing:.09em; margin-left:auto; color:var(--accent) }
+.row { justify-content:space-between }
+h1 { font-size:clamp(1.8rem,5vw,2.6rem); letter-spacing:-.045em; margin:0 }
+form { display:grid; gap:.8rem; margin:2rem 0 }
+button,input { font:inherit; accent-color:var(--accent) }
+button,input[type=password],.choices label,dialog { border:1px solid var(--line); border-radius:14px; color:inherit; background:var(--bg); padding:.85rem 1rem; min-width:0 }
+button,.choices label { cursor:pointer }
+button:not(#logout,#cancel) { background:var(--accent); color:var(--bg); font-weight:650 }
+button:disabled { opacity:.55; cursor:default }
+a,#published,#status { color:var(--accent) }
+fieldset { padding:0; margin:2rem 0 1rem; border:0; min-width:0 }
+.choices { margin-top:.7rem; display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)) }
+.choices label { font-size:1.2rem; font-weight:600 }
+.choices label:has(:checked) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
+small { display:block; margin:.4rem 0 0 1.7rem; font-weight:400; font-size:.9rem }
+:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+dialog { max-width:min(26rem,90vw); padding:1.5rem }
+dialog::backdrop { background:#0009 }
+#status { min-height:1.5em }
