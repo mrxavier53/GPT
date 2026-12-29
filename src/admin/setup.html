@@ -1,0 +1,13 @@
+<h1>Set up Layout Manager</h1>
+<p>Open <strong>.labs-local/setup-code.txt</strong> in the folder you started Legendary Labs from. Paste the one-time code below and choose your administrator password.</p>
+<form id="setup" method="post" action="/api/layout/setup">
+  <input type="hidden" autocomplete="username" value="administrator">
+  <label for="code">One-time setup code</label>
+  <input id="code" type="password" required autocomplete="off">
+  <label for="password">New administrator password (14–256 characters)</label>
+  <input id="password" type="password" required minlength="14" maxlength="256" autocomplete="new-password">
+  <label for="repeat">Confirm password</label>
+  <input id="repeat" type="password" required minlength="14" maxlength="256" autocomplete="new-password">
+  <button>Create administrator</button>
+</form>
+<a href="/">Return home</a>

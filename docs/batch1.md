@@ -1,7 +1,9 @@
 # Local layout foundation — preservation record
 
-The original working tree on `main` (HEAD `2b98e55`) contains version 21.0.1,
-including untracked public applications, graphics, build scripts and portfolio,
+Release `22.0.1` postdates the Batch 1 snapshot described below.
+
+The original working tree on `main` (HEAD `2b98e55`) included
+untracked public applications, graphics, build scripts and portfolio,
 and pre-existing removals of older backend files. A Git checkout alone cannot
 restore this state. Before editing, 448 original project files were copied and
 byte-verified in `.local-cache/batch1-original/snapshot/`. The sibling

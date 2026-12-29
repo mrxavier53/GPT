@@ -22,8 +22,10 @@ for (const software of [false,true]) {
         if (mode==="No animation") CSS.supports=()=>false;
         if (["Static","Compatibility"].includes(mode))
           localStorage.setItem("labs.visuals.v1",JSON.stringify({quality:mode}));
+        window.glAttempts=0;
         const context=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(type,...args) {
+          if (type==="webgl2") window.glAttempts++;
           if (mode==="CSS" || mode==="No animation" || (mode==="Canvas2D" && type==="webgl2")) return null;
           return context.call(this,type,...args);
         };
@@ -61,6 +63,17 @@ for (const software of [false,true]) {
       const before=await p.screenshot();
       await p.waitForTimeout(350);
       assert.equal(before.equals(await p.screenshot()),info.name==="Static");
+      if (info.name==="Static") {
+        assert.equal(await p.locator("html").getAttribute("data-running"),"false");
+        assert(await p.locator("#motion").isDisabled());
+      }
+      if (["No animation","CSS","Canvas2D"].includes(mode)) {
+        await p.click("#settings");
+        await p.selectOption("#quality","High");
+        await p.keyboard.press("Escape");
+        assert.equal(await p.locator("html").getAttribute("data-renderer"),info.name);
+        assert.equal(await p.evaluate(()=>window.glAttempts),1);
+      }
       await p.click("#switch");
       await p.waitForFunction(()=>document.documentElement.style.getPropertyValue("--slide")==="1");
       assert.equal(await p.evaluate(()=>window.compiles),info.compiles);

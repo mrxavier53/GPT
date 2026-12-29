@@ -1,4 +1,4 @@
-import {createMaterial} from "./render.js";
+import {createMaterial,appearance} from "./render.js";
 
 const root=document.documentElement;
 const toggle=document.querySelector("#switch");
@@ -7,7 +7,7 @@ const panel=document.querySelector("dialog");
 const select=document.querySelector("#quality");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const current=()=>Number(root.dataset.dark==="true");
-let target=current(), progress=target, lastProgress, paused=false;
+let target=current(), lastDark, paused=false;
 let quality="Auto";
 try {
   const saved=localStorage.getItem("labs.golden.quality.v1") ??
@@ -16,27 +16,19 @@ try {
 } catch {}
 select.value=quality;
 
-function ease(a,b,x) {
-  const n=Math.min(1,Math.max(0,(x-a)/(b-a)));
-  return n*n*(3-2*n);
-}
+const transition=appearance();
 function animate(dt,still) {
-  const delta=target-progress;
-  progress=still || Math.abs(delta)<=dt/1.55 ? target : progress+Math.sign(delta)*dt/1.55;
-  const dark=ease(.12,.47,progress);
-  if (lastProgress!==progress) {
-    lastProgress=progress;
-    const day=1-ease(.17,.38,progress), night=ease(.58,.83,progress);
-    for (const [key,value] of Object.entries({dark,slide:ease(0,1,progress),day,night,ring:1-day-night}))
-      root.style.setProperty("--"+key,value);
+  const {dark,moving}=transition(dt,still);
+  if (lastDark!==dark) {
+    lastDark=dark;
     const title=document.querySelector("h1");
     title.dataset.night=String(dark>.5);
     title.style.opacity=Math.abs(1-2*dark);
   }
-  return {dark,moving:progress!==target};
+  return {dark,moving};
 }
 function controls() {
-  const fixed=reduced.matches || quality==="Static";
+  const fixed=reduced.matches || quality==="Static" || root.dataset.renderer==="Static";
   motion.disabled=fixed;
   motion.dataset.paused=String(fixed || paused);
   motion.title=fixed?"Animation disabled by motion or graphics preferences":paused?"Play motion":"Pause motion";
@@ -49,6 +41,7 @@ function controls() {
 controls();
 animate(0,true);
 const scene=createMaterial(document.querySelector("#material"),animate,quality,(name,warning)=>{
+  controls();
   document.querySelector("#renderer").textContent=`Rendering · ${name}`;
   document.querySelector("#error").textContent=warning?"Slow frames detected. Try Auto.":"";
 });

@@ -1,6 +1,8 @@
 // The renderer owns a fresh canvas and AbortSignal for each backend attempt.
 async function source(path, signal) {
-  const response = await fetch(path, {signal});
+  const embedded=document.getElementById(path.slice(1));
+  if (embedded) return embedded.textContent;
+  const response = await fetch(new URL("."+path,import.meta.url), {signal});
   if (!response.ok) throw Error("Material unavailable");
   return response.text();
 }
@@ -104,7 +106,7 @@ async function canvas2d(canvas, signal, lost) {
   const images = await Promise.all(["wide","tall"].map(async shape=>
     Promise.all(["pearl","obsidian"].map(async theme=>{
       const image = new Image();
-      image.src = `/art/${theme}-${shape}.webp`;
+      image.src = new URL(`./art/${theme}-${shape}.webp`,import.meta.url);
       await image.decode();
       return image;
     }))));

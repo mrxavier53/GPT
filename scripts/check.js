@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
 import { once } from "node:events";
 import { preview } from "./preview.js";
+import { routes } from "../src/layouts/pages.js";
 import assert from "node:assert/strict";
 
 const catalogue = JSON.parse(await readFile("docs/catalogue.json","utf8"));
@@ -327,7 +328,7 @@ try {
     console.error([...errors]);
     process.exitCode = 1;
   }
-  assert.deepEqual(html.sort(),catalogue.filter(row=>row.type!=="error").map(row=>row.generated.slice(5)).sort());
+  assert.deepEqual(html.sort(),[...catalogue.filter(row=>row.type!=="error").map(row=>row.generated.slice(5)),...routes.map(id=>`${id}/index.html`)].sort());
   assert.equal(tools, count("tool"));
   assert.equal(games, count("game"));
   if (!errors.size && process.argv.includes("--record")) {

@@ -6,14 +6,8 @@ export const defaultLayout = "classic";
 const read = path => readFileSync(path, "utf8");
 
 export function documents() {
-  const catalogue = JSON.parse(read("docs/catalogue.json"));
-  const links = catalogue.filter(item => ["game", "utility", "collection"].includes(item.type))
-    .map(({route, type, name}) => {
-      if (!/^\/sites\/[\w-]+\/$/.test(route)) throw Error("Invalid destination");
-      return `<li data-type="${type}"><a href="${route}">${name.replaceAll("&","&amp;").replaceAll("<","&lt;")}</a></li>`;
-    }).join("\n");
   const home = {classic: read("dist/index.html"),
-    golden: read("src/layouts/golden.html").replace("<!-- destinations -->", () => links)};
+    golden: read("dist/golden/index.html")};
   const missing = read("dist/404.html");
   return {
     home(id, preview = false) {

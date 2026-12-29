@@ -1,12 +1,14 @@
 import { bindMotion } from "./motion.js";
 import { bindProjects } from "./shared/projects.js";
 const preview = document.documentElement.hasAttribute("data-preview");
+const golden = document.documentElement.dataset.layout === "golden";
+const settingsKey = golden ? "labs.golden.visuals.v1" : "labs.visuals.v1";
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"),
   dialog = $("graphics");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const fine = matchMedia("(hover:hover) and (pointer:fine)");
-const policy = LabsPerformance.create(["dust","pressure","light","bloom","grid","resolution","rate"]);
+export const policy = LabsPerformance.create(["dust","pressure","light","bloom","grid","resolution","rate",...(golden?["detail"]:[])]);
 const gameQuality = $("gameQuality");
 gameQuality.innerHTML = $("quality").innerHTML;
 gameQuality.value = LabsPerformance.gameDefault();
@@ -27,7 +29,7 @@ const defaults = Object.fromEntries(
 defaults.quality = "Auto";
 let prefs = { ...defaults };
 try {
-  const data = JSON.parse(localStorage.getItem("labs.visuals.v1"));
+  const data = JSON.parse(localStorage.getItem(settingsKey));
   for (const key in choices)
     if (typeof data?.[key] === "boolean") prefs[key] = data[key];
   if ([...$("quality").options].some((o) => o.value === data?.quality))
@@ -128,16 +130,22 @@ function scroll() {
 addEventListener("scroll", scroll, { passive: true });
 function schedule() {
   cancelAnimationFrame(frame);
-  stage.classList.toggle("sleep",!visible || document.hidden || suspended);
-  if (engine && visible && !document.hidden && !suspended)
+  const sleeping = !visible || document.hidden || suspended;
+  stage.classList.toggle("sleep",sleeping);
+  if (sleeping) engine?.sleep?.();
+  if (engine && !sleeping)
     frame = requestAnimationFrame(tick);
 }
+// Both layers share one policy. Prism takes over sampling on CSS fallback.
+let materialSampling=false;
+export function setMaterialSampling(active) { materialSampling=active; }
 function tick(now) {
   if (!engine || !visible || document.hidden || suspended) return;
   try {
-    if(!still) policy.sample(now);
+    if(!still && !materialSampling) policy.sample(now);
     if (!last || now - last >= engine.interval - 1) {
       engine.render(now, pointer);
+      if (still) engine.sleep?.();
       // Carry fractional frame time across refreshes (e.g. 45 fps on 60 Hz).
       last =
         last && now - last < 2 * engine.interval ? last + engine.interval : now;
@@ -165,10 +173,11 @@ function fallback(error) {
 let pending = Promise.resolve();
 function apply(reason = "initial") {
   if (!preview && !["initial","recover","system","visible"].includes(reason)) try {
-    localStorage.setItem("labs.visuals.v1", JSON.stringify(prefs));
+    localStorage.setItem(settingsKey, JSON.stringify(prefs));
   } catch {}
   if(policy.mode !== prefs.quality) policy.select(prefs.quality);
-  still = prefs.still || reduced.matches;
+  still = prefs.still || reduced.matches || (golden && prefs.quality==="Static");
+  if (golden) dispatchEvent(new CustomEvent("goldenquality",{detail:{quality:prefs.quality,still}}));
   document.body.classList.toggle("still", still);
   document.body.classList.toggle(
     "optics",
@@ -282,4 +291,4 @@ reduced.addEventListener("change", () => apply("system"));
 started=!document.hidden && !location.hash &&
   performance.getEntriesByType("navigation")[0]?.type==="navigate";
 apply();
-bindProjects(() => document.querySelectorAll(".library button")[1].click());
+if (!golden) bindProjects(() => document.querySelectorAll(".library button")[1].click());

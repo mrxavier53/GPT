@@ -276,6 +276,11 @@ export async function createScene(canvas, options, forceWebGL, status, lost, pol
         `${api} · ${profile.name} · ${size}px${options.still ? " · still" : ""}`,
       );
     },
+    sleep() {
+      // Three r188 keeps updating its frame clock even with a null animation
+      // callback. render() restarts it automatically on the next draw.
+      renderer._animation?.stop?.();
+    },
     render(now, pointer) {
       const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000 || 0.016));
       last = now;

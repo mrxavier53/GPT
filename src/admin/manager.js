@@ -15,6 +15,21 @@ async function request(endpoint = "", data) {
   return response.json();
 }
 
+if ($("#setup")) {
+  $("#setup").onsubmit=async event=>{
+    event.preventDefault();
+    const password=$("#password").value;
+    if (!password.trim() || password!==$("#repeat").value) return statusText("Enter matching passwords.");
+    $("button").disabled=true;
+    try {
+      await request("/setup",{code:$("#code").value,password});
+      location.replace("/layout");
+    } catch {
+      statusText("Check the latest setup code and password, or reload if setup is complete.");
+      $("button").disabled=false;
+    }
+  };
+}
 if ($("#login")) {
   $("#login").onsubmit = async event => {
     event.preventDefault();
@@ -76,21 +91,21 @@ function dashboard() {
       show(row,!!pending);
       if (pending) {
         const applied = row.layout === pending.layout && row.revision === pending.revision+1;
-        statusText(applied ? "Rechecked: selected layout is active locally." :
+        statusText(applied ? "Rechecked: selected layout is active." :
           "Rechecked current publication. Review the selection before retrying.");
         pending = null;
       } else statusText("");
     } catch (error) {
       if (error.status === 401) return expired();
       $("#refresh").hidden = false;
-      statusText(pending ? "Save outcome unknown. Recheck before retrying." : "Local configuration unavailable. Saving disabled.");
+      statusText(pending ? "Save outcome unknown. Recheck before retrying." : "Configuration unavailable. Saving disabled.");
     }
   }
   field.onchange = () => { choose(); statusText(""); };
   $("#refresh").onclick = refresh;
   $("#preview").onclick = () => statusText(`Previewing ${labels[selected()]} in a separate tab. No changes saved.`);
   save.onclick = () => {
-    $("#confirm-text").textContent = `You are about to apply the ${labels[selected()]} homepage to this local application.`;
+    $("#confirm-text").textContent = `Apply the ${labels[selected()]} homepage for everyone visiting this site?`;
     dialog.showModal();
   };
   $("#cancel").onclick = () => dialog.close();
@@ -99,12 +114,12 @@ function dashboard() {
     dialog.close();
     field.disabled = save.disabled = true;
     pending = {layout:selected(),revision:published.revision,operation:crypto.randomUUID(),confirmed:true};
-    statusText("Saving locally…");
+    statusText("Saving…");
     try {
       const row = await request("/publish",pending);
       pending = null;
       show(row);
-      statusText("Saved to this local application.");
+      statusText("Saved. The new layout is active on the homepage.");
       await session();
     } catch (error) {
       if (error.status === 401) return expired();

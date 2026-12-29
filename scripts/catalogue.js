@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { routes } from "../src/layouts/pages.js";
 
 const read = path => readFileSync(path, "utf8");
 const home = read("public/index.html");
@@ -40,7 +41,9 @@ record("home", "Legendary Labs", "page", "Home", "/", false, "#projects and #gam
 record("404", "Page not found", "error", "Error", "/404.html", false);
 for (const tree of ["public","dist"]) {
   const files = readdirSync(tree,{recursive:true}).filter(p=>p.endsWith(".html")).map(p=>tree+"/"+p.replaceAll("\\","/"));
-  assert.deepEqual(files.sort(), rows.map(r=>tree==="public"?r.source:r.generated).sort(), "Unaccounted HTML");
+  const expected=rows.map(r=>tree==="public"?r.source:r.generated);
+  if(tree==="dist") expected.push(...routes.map(id=>`dist/${id}/index.html`));
+  assert.deepEqual(files.sort(), expected.sort(), "Unaccounted HTML");
 }
 const totals = key => Object.fromEntries(Object.entries(Object.groupBy(rows.filter(r=>key==="type"||r.type==="tool"),r=>r[key])).map(([k,v])=>[k,v.length]));
 console.log(totals("type"), totals("category"), "searchable:", rows.filter(r=>r.search).length);

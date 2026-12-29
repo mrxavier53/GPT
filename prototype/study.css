@@ -30,6 +30,7 @@ canvas,main,#material,.art,.art::before,.art::after { position:fixed; inset:0; w
   from { transform:scale(1.08) translate(-2%,1%) skewX(-1deg) }
   to { transform:scale(1.13) translate(3%,-2%) skewX(2deg) }
 }
+/* Study layout */
 main { display:grid; place-items:center }
 header { position:absolute; top:18%; transform:translateY(-50%); text-align:center }
 header p { margin:0 0 1.4vh; padding-left:.32em; font-size:clamp(10px,1.28vmin,14px); font-weight:600; letter-spacing:.32em; text-transform:uppercase }

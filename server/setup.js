@@ -28,15 +28,16 @@ function secret(label) {
 }
 
 let store;
+const online=process.argv.includes("--mongo");
 try {
-  store = localStore();
-  const auth = authentication(store,{development});
-  console.log("Local administrator setup. Replacing the password signs out all sessions.");
+  store = online ? await (await import("./mongo.js")).connectMongo() : localStore();
+  const auth = online ? store.auth : authentication(store,{development});
+  console.log(`${online?"MongoDB":"Local"} administrator setup. Replacing the password signs out all sessions.`);
   const password = await secret(`Password (${development ? 4 : 14}–256 characters, hidden): `);
   if (password !== await secret("Confirm password: ")) throw Error("Mismatch");
   await auth.replace(password);
-  console.log("Local administrator credential saved.");
+  console.log("Administrator credential saved.");
 } catch {
-  console.error("Setup failed. Use an interactive terminal and matching passwords of the required length.");
+  console.error("Setup failed. Check database access and use an interactive terminal with matching passwords of the required length.");
   process.exitCode = 1;
-} finally { store?.db.close(); }
+} finally { if(online) await store?.close(); else store?.db.close(); }

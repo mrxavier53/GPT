@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
+import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { authentication, lifetime } from "./auth.js";
 import { localStore, development } from "./local.js";
+import { firstRun } from "./bootstrap.js";
 import { publicRoutes } from "./public.js";
 import { validLayout } from "../src/layouts/registry.js";
 
@@ -33,25 +35,27 @@ async function body(req) {
 export function createApp(store, options = {}) {
   const pages = publicRoutes(store);
   let auth;
-  try { if (store) auth = authentication(store, options); }
+  try { if (store) auth = store.auth ?? authentication(store, options); }
   catch { console.error("Local authentication unavailable."); }
+  const setup = !options.origin && !store?.auth && options.setup;
   const asset = name => readFileSync("src/admin/"+name,"utf8");
   const script = asset("manager.js"), css = asset("manager.css");
-  const shell = asset("shell.html");
-  const views = {login:asset("login.html"), dashboard:asset("dashboard.html"),
-    unavailable:`<h1>Local manager unavailable</h1><p>Check local administrator setup and database access. No changes can be saved here.</p><a href="/">Return home</a>`};
-  function view(res, name) {
+  const shell = asset("shell.html").replace("{{mode}}",store?.auth?"MongoDB":"Local only");
+  const views = {login:asset("login.html"), setup:asset("setup.html"), dashboard:asset("dashboard.html"),
+    unavailable:`<h1>Layout Manager unavailable</h1><p>Check database access and administrator setup on the server. Saving is disabled.</p><a href="/">Return home</a>`};
+  async function view(res, name) {
+    const selected=await pages.selected();
     send(res,name === "unavailable" ? 503 : 200,
-      shell.replace("{{layout}}",pages.selected()).replace("{{content}}",views[name]));
+      shell.replace("{{layout}}",selected).replace("{{content}}",views[name]));
   }
   return createServer(async (req,res) => {
-    const origin = `http://127.0.0.1:${req.socket.localPort}`;
+    const origin = options.origin ?? `http://127.0.0.1:${req.socket.localPort}`;
     const path = req.url.split("?")[0];
     const manager = path === "/layout" || path === "/layout/";
     res.setHeader("X-Content-Type-Options","nosniff");
     res.setHeader("Referrer-Policy","same-origin");
     try {
-      if (req.headers.host !== origin.slice(7) || !req.url.startsWith("/") || req.url.startsWith("//"))
+      if (req.headers.host !== new URL(origin).host || !req.url.startsWith("/") || req.url.startsWith("//"))
         return reject(res,403);
       const read = req.method === "GET" || req.method === "HEAD";
       if (!manager && !path.startsWith("/layout/") && !path.startsWith("/api/")) {
@@ -65,15 +69,30 @@ export function createApp(store, options = {}) {
       res.setHeader("Referrer-Policy","no-referrer");
       res.setHeader("Content-Security-Policy",adminCsp);
       res.setHeader("Cross-Origin-Resource-Policy","same-origin");
-      if (read && path === "/api/layout") return json(res,200,store.current());
+      if (read && path === "/api/layout") return json(res,200,await store.current());
       if (read && path === "/layout/manager.css") return send(res,200,css,"text/css");
       if (read && path === "/layout/manager.js") return send(res,200,script,"text/javascript");
       if (req.headers["sec-fetch-site"] === "cross-site") return reject(res,403);
       if (req.url !== path) return reject(res,400);
-      if (!auth?.available()) return manager ? view(res,"unavailable") : reject(res,503);
       const token = (req.headers.cookie || "").split(/;\s*/).find(v=>v.startsWith(cookieName+"="))?.slice(cookieName.length+1);
       if (!read && (req.headers.origin !== origin || req.headers["x-layout-request"] !== "local"))
         return reject(res,403);
+      if (setup && auth?.unconfigured()){
+        if (manager && read) {
+          setup.prepare();
+          return view(res,"setup");
+        }
+        if (path==="/api/layout/setup" && req.method==="POST"){
+          const data=await body(req);
+          if(!exact(data,["code","password"]) || !setup.accepts(data.code)) return reject(res,403);
+          if(typeof data.password!=="string" || !data.password.trim() || data.password.length<14 || data.password.length>256)
+            return reject(res,400);
+          await auth.replace(data.password,true);
+          setup.finish();
+          return json(res,200);
+        }
+      }
+      if (!(await auth?.available())) return manager ? view(res,"unavailable") : reject(res,503);
       if (path === "/api/layout/login" && req.method === "POST") {
         const data = await body(req);
         if (!exact(data,["password"]) || typeof data.password !== "string" ||
@@ -87,7 +106,7 @@ export function createApp(store, options = {}) {
       // Consume the body before checking authorization so expiry/revocation during
       // a slow upload cannot authorize a later write.
       const data = read ? null : await body(req);
-      const session = auth.session(token);
+      const session = await auth.session(token);
       if (manager && read) return view(res,session ? "dashboard" : "login");
       if (!session) return reject(res,401);
       const preview = /^\/layout\/preview\/(classic|golden)\/?$/.exec(path);
@@ -99,7 +118,7 @@ export function createApp(store, options = {}) {
       if (read) return reject(res,404);
       if (!data || req.headers["x-csrf-token"] !== session.csrf) return reject(res,403);
       if (path === "/api/layout/logout" && req.method === "POST" && exact(data,[])) {
-        auth.revoke(token);
+        await auth.revoke(token);
         res.setHeader("Set-Cookie",cookie(""));
         return json(res,200);
       }
@@ -108,7 +127,7 @@ export function createApp(store, options = {}) {
             !validLayout(data.layout) || !Number.isSafeInteger(data.revision) || data.revision < 1 ||
             typeof data.operation !== "string" || !uuid.test(data.operation) || data.confirmed !== true)
           return reject(res,400);
-        const result = store.publish(data);
+        const result = await store.publish(data);
         return json(res,result.conflict ? 409 : 200,result.current);
       }
       return reject(res,405);
@@ -124,7 +143,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.env.NODE_ENV === "production") throw Error("Local use only");
   let store;
   try { store = localStore(); } catch { console.error("Local database unavailable. Using Classic."); }
-  const server = createApp(store,{development});
-  server.on("error",()=>{ console.error("Cannot open local application port."); process.exitCode=1; });
-  server.listen(4174,"127.0.0.1",()=>console.log("Local only: http://127.0.0.1:4174/ · Manager: /layout"));
+  const server = createApp(store,{development,setup:firstRun(".labs-local/setup-code.txt")});
+  server.on("error",error=>{
+    console.error(error.code==="EADDRINUSE"?"Port 4174 is busy. Close the existing server first.":error.message);
+    process.exitCode=1;
+  });
+  server.listen(4174,"127.0.0.1",()=>{
+    const url="http://127.0.0.1:4174/";
+    console.log(`Local only: ${url} · Golden: ${url}golden/ · Manager: ${url}layout`);
+    if(process.platform==="win32" && process.argv.includes("--open") && !process.env.LABS_NO_BROWSER)
+      spawn("explorer.exe",[url],{stdio:"ignore"}).on("error",()=>console.log(`Open ${url} in your browser.`));
+  });
 }

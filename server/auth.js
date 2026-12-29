@@ -4,8 +4,8 @@ import { promisify } from "node:util";
 const derive = promisify(argon2);
 const minute = 60_000;
 export const lifetime = 8 * 60 * minute;
-const digest = text => createHash("sha256").update(text).digest("hex");
-const verifier = (message, nonce) => derive("argon2id", {
+export const digest = text => createHash("sha256").update(text).digest("hex");
+export const verifier = (message, nonce) => derive("argon2id", {
   message, nonce, parallelism:1, tagLength:32, memory:65536, passes:3
 });
 
@@ -25,13 +25,14 @@ export function authentication({db, transaction}, {now = Date.now, development =
     const c = credential();
     return !!c && (!c.temporary || development);
   };
-  async function replace(password) {
+  async function replace(password, initial=false) {
     const temporary = password.length < 14;
     if (!password.trim() || password.length > 256 || (temporary && (!development || password.length < 4)))
       throw Error("Invalid credential length");
     const salt = randomBytes(32);
     const hash = await verifier(password,salt);
     transaction(() => {
+      if (initial && credential()) throw Error("Already configured");
       db.prepare("INSERT OR REPLACE INTO credential VALUES (1,?,?,?)").run(salt,hash,Number(temporary));
       db.exec("DELETE FROM sessions; DELETE FROM attempts;");
     });
@@ -73,5 +74,5 @@ export function authentication({db, transaction}, {now = Date.now, development =
     if (!found) return null;
     return {csrf:digest("layout-csrf:"+token), expires:Math.min(found.created+lifetime,time+30*minute)};
   }
-  return {available, replace, login, session, revoke};
+  return {available, unconfigured:()=>!credential(), replace, login, session, revoke};
 }

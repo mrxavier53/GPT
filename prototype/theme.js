@@ -8,7 +8,7 @@
   try { saved=localStorage.getItem(key); } catch {}
   if (!valid(saved)) saved=null;
   // Phase 4 review links are temporary explicit views, never preference writes.
-  const review = () => valid(location.hash.slice(1)) ? location.hash.slice(1) : null;
+  const review = () => !root.dataset.layout && valid(location.hash.slice(1)) ? location.hash.slice(1) : null;
   const resolve = () => review() ?? saved ?? (system.matches ? "obsidian" : "pearl");
   function apply() {
     const dark = resolve()==="obsidian";
@@ -21,6 +21,7 @@
     if (theme!==null && !valid(theme)) return;
     if (review()) history.replaceState(null,"",location.pathname+location.search);
     saved=theme;
+    if (root.hasAttribute("data-preview")) return apply();
     try {
       if (theme) localStorage.setItem(key,theme);
       else localStorage.removeItem(key);

@@ -7,7 +7,7 @@ const mime = {
   ".html":"text/html; charset=utf-8", ".css":"text/css", ".js":"text/javascript",
   ".json":"application/json", ".ico":"image/x-icon", ".svg":"image/svg+xml",
   ".png":"image/png", ".jpg":"image/jpeg", ".mp3":"audio/mpeg", ".txt":"text/plain",
-  ".md":"text/plain"
+  ".md":"text/plain", ".webp":"image/webp"
 };
 export function publicRoutes(store) {
   const pages = documents();
@@ -21,8 +21,8 @@ export function publicRoutes(store) {
     if (mime[extname(path)] && !["/index.html","/404.html"].includes(path))
       files.set(path,"dist"+path);
   }
-  function selected() {
-    try { return store.current().layout; } catch { return defaultLayout; }
+  async function selected() {
+    try { return (await store.current()).layout; } catch { return defaultLayout; }
   }
   async function serve(path, res) {
     if (files.has(path+"/index.html")) {
@@ -36,8 +36,9 @@ export function publicRoutes(store) {
       return;
     }
     const home = path === "/" || path === "/index.html";
+    const layout = await selected();
     res.writeHead(home ? 200 : 404,{"Content-Type":mime[".html"],"Cache-Control":"no-store"})
-      .end(home ? pages.home(selected()) : pages.missing(selected()));
+      .end(home ? pages.home(layout) : pages.missing(layout));
   }
   return {serve, selected, preview:id => pages.home(id,true)};
 }

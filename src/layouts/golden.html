@@ -1,16 +1,46 @@
 <!doctype html>
 <html lang="en" data-layout="golden">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Golden · Local layout foundation</title>
-<link rel="icon" href="/favicon.png">
-<body>
-<main>
-  <h1>Legendary Labs · Golden</h1>
-  <p>Local layout foundation. The Golden visual design is pending.</p>
-  <nav><a href="#projects">All projects</a> · <a href="#games">Games</a> · <a href="/sites/tools/">Tools</a></nav>
-  <h2 id="projects">Projects</h2>
-  <ul><!-- destinations --></ul>
-</main>
-<script type="module" src="/local/golden.js"></script>
-</body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eee5db">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="icon" href="/favicon.png">
+  <script src="/assets/golden/theme.js"></script>
+  {{artwork}}
+  <link rel="stylesheet" href="/assets/css/studio.css">
+  <link rel="stylesheet" href="/assets/css/game-cards.css">
+  <link rel="stylesheet" href="/assets/golden/material.css">
+  <link rel="stylesheet" href="/assets/golden/golden.css">
+  <script defer src="/assets/js/performance.js"></script>
+  <script type="module" src="/assets/golden/golden.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="material" aria-hidden="true"><div class="satin"></div></div>
+  <div class="frame">
+    <div class="bar">
+      <a href="/golden/" class="identity"><img src="/assets/images/branding/lxt-studios-192.png" alt="" width="42" height="42">LXT Studios</a>
+      <button id="menu" aria-controls="links" aria-expanded="false">Menu</button>
+      <nav id="links" aria-label="Main">
+        <a href="{{home}}#projects">Projects</a><a href="{{home}}#games">Games</a>
+        <a href="{{home}}#tools">Tools</a><a href="/about/">About</a>
+        {{controls}}
+      </nav>
+      {{switch}}
+    </div>
+    <main id="main">{{content}}</main>
+    <footer>
+      <a class="identity" href="#top">Legendary Labs ↑</a>
+      <nav aria-label="Information">
+        <a href="/about/">About</a><a href="/studio/">LXT Studios</a>
+        <a href="/contact/">Contact</a><a href="/terms/">Terms</a>
+        <a href="/privacy/">Privacy</a><a href="/classic/">Classic</a>
+      </nav>
+      <button id="system">Use system theme</button>
+    </footer>
+  </div>
+  {{shaders}}
+</body>
+</html>

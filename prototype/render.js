@@ -5,18 +5,40 @@ const pixels = [360000,640000,1200000,1900000,3200000];
 const rate = [24,30,60,60,60];
 const root = document.documentElement;
 
-export function createMaterial(container, animateTheme, initial, notify) {
-  const policy = LabsPerformance.create(["resolution","detail","rate"], initial);
+// The same eclipse curve drives the study, homepage and information pages.
+export function appearance() {
+  let progress=Number(root.dataset.dark==="true"), last;
+  return (dt,still)=>{
+    const target=Number(root.dataset.dark==="true");
+    const delta=target-progress;
+    progress=still || Math.abs(delta)<=dt/1.55 ? target : progress+Math.sign(delta)*dt/1.55;
+    function ease(a,b) {
+      const n=Math.min(1,Math.max(0,(progress-a)/(b-a)));
+      return n*n*(3-2*n);
+    }
+    const dark=ease(.12,.47);
+    if (last!==progress) {
+      last=progress;
+      const day=1-ease(.17,.38), night=ease(.58,.83);
+      for (const [key,value] of Object.entries({dark,slide:ease(0,1),day,night,ring:1-day-night}))
+        root.style.setProperty("--"+key,value);
+    }
+    return {dark,moving:progress!==target};
+  };
+}
+
+export function createMaterial(container, animateTheme, initial, notify, shared) {
+  const policy = shared ?? LabsPerformance.create(["resolution","detail","rate"], initial);
   const lifetime = new AbortController();
   const options = {signal:lifetime.signal};
   let engine, pending, frame, previous, last, elapsed=0, hidden=false, paused=false;
-  let level=4, dirty=true;
+  let level=4, dirty=true, requested;
   const suspended = ()=>hidden || document.hidden || lifetime.signal.aborted;
-  const still = ()=>paused || policy.still;
+  const still = ()=>level===4 || paused || policy.still;
   function status() {
     root.dataset.renderer=names[level];
     root.dataset.running=String(!suspended() && !still());
-    notify(names[level],policy.warning);
+    notify(names[level],policy.warning,!!engine && !still() && !suspended());
   }
   function schedule() {
     if (!frame && !suspended()) frame=requestAnimationFrame(tick);
@@ -25,7 +47,7 @@ export function createMaterial(container, animateTheme, initial, notify) {
     if (!engine) return;
     const index = policy.levels.resolution;
     const scale = LabsPerformance.scale(innerWidth,innerHeight,2,
-      level===2 ? Math.min(850000,pixels[index]) : pixels[index]);
+      Math.min(level===2 ? 850000 : Infinity,shared ? 1250000 : Infinity,pixels[index]));
     const w=Math.max(1,Math.round(innerWidth*scale)), h=Math.max(1,Math.round(innerHeight*scale));
     const {canvas}=engine;
     if (canvas.width!==w || canvas.height!==h) {
@@ -52,7 +74,7 @@ export function createMaterial(container, animateTheme, initial, notify) {
     const continuous=!!engine && !stopped;
     if (continuous) policy.sample(now);
     if (engine) {
-      const hz=Math.min(level===2 ? 30 : 60,rate[policy.levels.rate]);
+      const hz=Math.min(level===2 || shared ? 30 : 60,rate[policy.levels.rate]);
       const interval=1000/hz;
       if (dirty || stopped || !last || now-last>=interval-1) {
         try {
@@ -113,7 +135,10 @@ export function createMaterial(container, animateTheme, initial, notify) {
   function quality(mode) {
     if (policy.mode!==mode) policy.select(mode);
     const index=mode==="Static" ? 4 : mode==="Compatibility" ? 2 : 0;
-    if (engine && (index===level || (index===0 && level===1))) reset();
+    // Keep the working fallback when only the quality budget changes.
+    const reuse=requested===index || (index===2 && level===2);
+    requested=index;
+    if (reuse) reset();
     else start(index);
   }
   addEventListener("resize",reset,options);
@@ -124,7 +149,7 @@ export function createMaterial(container, animateTheme, initial, notify) {
     if (!event.persisted) {
       lifetime.abort();
       dispose();
-      policy.dispose();
+      if (!shared) policy.dispose();
     }
   },options);
   addEventListener("pageshow",()=>{hidden=false;reset();},options);

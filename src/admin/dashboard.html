@@ -1,11 +1,11 @@
 <div class="row"><h1>Layout Manager</h1><button id="logout">Log out</button></div>
-<p>Changes apply only to this local application. The live website is unaffected.</p>
-<p>Published locally: <strong id="published">Checking…</strong></p>
+<p>Changes apply to the main homepage for all visitors. Games and tools keep their own designs.</p>
+<p>Current homepage: <strong id="published">Checking…</strong></p>
 <fieldset disabled>
   <legend>Select a layout</legend>
   <div class="choices">
     <label><input type="radio" name="layout" value="classic"> Classic <small>Original homepage</small></label>
-    <label><input type="radio" name="layout" value="golden"> Golden <small>Structure only · design pending</small></label>
+    <label><input type="radio" name="layout" value="golden"> Golden <small>Pearl Light and Obsidian Dark</small></label>
   </div>
 </fieldset>
 <p id="selection"></p>
@@ -15,7 +15,7 @@
   <button id="refresh" hidden>Recheck status</button>
 </div>
 <dialog aria-labelledby="confirm-text">
-  <h2>Confirm local change</h2>
+  <h2>Confirm layout change</h2>
   <p id="confirm-text"></p>
-  <div class="row"><button id="cancel" autofocus>Cancel</button><button id="confirm">Apply locally</button></div>
+  <div class="row"><button id="cancel" autofocus>Cancel</button><button id="confirm">Apply layout</button></div>
 </dialog>
